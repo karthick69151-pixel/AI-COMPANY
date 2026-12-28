@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRightLeft, CheckCircle2, ListTodo, Plus, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react'
+import { ArrowRightLeft, CheckCircle2, Download, Eye, FileCode2, FolderKanban, ListTodo, Plus, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react'
 import { del, get, patch, post } from '../api'
 import { Button, EmptyState, Field, fmtDate, inputCls, Modal, Panel, ProgressBar, SectionTitle, selectCls, StatusBadge } from '../components/ui'
 import { SlidingTabs } from '../components/motion'
@@ -20,6 +20,8 @@ export function Tasks({ refreshKey, notify, onRefresh }: {
   const [transferOpen, setTransferOpen] = useState(false)
   const [transferDept, setTransferDept] = useState(0)
   const [draft, setDraft] = useState<any>({ priority: 'medium', sensitivity: 'internal', max_retries: 2, depends_on: [], attachments: [] })
+  const [projectFile, setProjectFile] = useState<{path:string;text:string|null;bytes:number} | null>(null)
+  const [projectFileLoading, setProjectFileLoading] = useState(false)
 
   const load = () => {
     get<Task[]>('/tasks').then(setTasks).catch(() => {})
@@ -30,7 +32,26 @@ export function Tasks({ refreshKey, notify, onRefresh }: {
 
   const open = async (t: Task) => {
     setSelected(t)
+    setProjectFile(null)
     try { setSelected(await get<Task>(`/tasks/${t.id}`)) } catch { /* keep summary */ }
+  }
+
+  const openProjectFile = async (project: string, path: string) => {
+    setProjectFileLoading(true)
+    try {
+      const f = await get<{path:string;text:string|null;bytes:number}>(`/tasks/projects/${encodeURIComponent(project)}/file?path=${encodeURIComponent(path)}`)
+      setProjectFile(f)
+    } catch (e: any) { notify(e.message, 'err') }
+    finally { setProjectFileLoading(false) }
+  }
+
+  const downloadProjectFile = (_project: string, path: string, text: string | null) => {
+    const blob = new Blob([text ?? 'Binary/preview unavailable'], { type: 'text/plain;charset=utf-8' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = path.split('/').pop() || 'file.txt'
+    a.click()
+    URL.revokeObjectURL(a.href)
   }
 
   const create = async () => {
@@ -147,6 +168,24 @@ export function Tasks({ refreshKey, notify, onRefresh }: {
               {(selected.attachments?.length || 0) > 0 && <span>ATTACHMENTS: {(selected.attachments || []).join(', ')}</span>}
               {selected.deadline && <span>DEADLINE: {fmtDate(selected.deadline)}</span>}
             </div>}
+          {selected.project && <div className="rounded-lg border border-cyan-400/25 bg-cyan-500/[0.04] p-4">
+            <div className="text-[10px] uppercase tracking-widest text-cyan-300 font-bold mb-2 flex items-center gap-1.5"><FolderKanban className="w-3.5 h-3.5" />Real Deliverable Project (local workspace)</div>
+            <div className="text-xs text-slate-300 mb-3">Project: <span className="font-mono-tech text-cyan-200">{selected.project.name}</span> ? {selected.project.file_count} file(s) ? saved under <span className="font-mono-tech">data/projects/</span></div>
+            <div className="max-h-48 overflow-y-auto space-y-1 mb-3">
+              {selected.project.files.map(f => <div key={f.path} className="flex items-center justify-between gap-2 rounded border border-white/5 px-2 py-1.5 text-[11px]">
+                <div className="min-w-0 flex items-center gap-2 text-slate-300"><FileCode2 className="w-3.5 h-3.5 text-cyan-300 shrink-0" /><span className="truncate font-mono-tech">{f.path}</span><span className="text-slate-500 shrink-0">{f.bytes}b</span></div>
+                <button className="text-cyan-300 hover:text-cyan-100 inline-flex items-center gap-1 shrink-0" onClick={() => openProjectFile(selected.project!.name, f.path)}><Eye className="w-3.5 h-3.5" />View</button>
+              </div>)}
+            </div>
+            {projectFileLoading && <div className="text-[11px] text-slate-400">Loading file...</div>}
+            {projectFile && <div className="rounded border border-white/10 bg-black/20">
+              <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-white/10">
+                <div className="text-[11px] font-mono-tech text-slate-300 truncate">{projectFile.path} ? {projectFile.bytes}b</div>
+                <button className="text-[11px] text-cyan-300 hover:text-cyan-100 inline-flex items-center gap-1" onClick={() => downloadProjectFile(selected.project!.name, projectFile.path, projectFile.text)}><Download className="w-3.5 h-3.5" />Download</button>
+              </div>
+              <pre className="text-[11px] text-slate-200 whitespace-pre-wrap font-mono-tech leading-relaxed p-3 max-h-72 overflow-auto">{projectFile.text ?? 'Binary/preview unavailable. File is saved in data/projects.'}</pre>
+            </div>}
+          </div>}
           {selected.result_text && <div className="rounded-lg border border-emerald-400/30 bg-emerald-500/[0.04] p-4">
             <div className="text-[10px] uppercase tracking-widest text-emerald-300 font-bold mb-2 flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />Completed Result</div>
             <pre className="text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">{selected.result_text}</pre>
@@ -169,8 +208,11 @@ export function Tasks({ refreshKey, notify, onRefresh }: {
 
       {/* CREATE TASK */}
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="CREATE CEO TASK" wide>
+        <div className="rounded-lg border border-cyan-400/20 bg-cyan-500/[0.04] p-3 text-[11px] text-slate-300 mb-4">
+          <span className="text-cyan-300 font-semibold">MNC delivery mode:</span> for build requests (website/app/code), the assigned AI team should return real deliverable files. Files are saved locally under <span className="font-mono-tech">data/projects/</span> and shown in Task Dossier. Deployment/publishing still needs CEO approval.
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="sm:col-span-2"><Field label="Title"><input className={inputCls} value={draft.title || ''} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="Analyse Q2 expansion opportunities" /></Field></div>
+          <div className="sm:col-span-2"><Field label="Title"><input className={inputCls} value={draft.title || ''} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="Build a company website landing page" /></Field></div>
           <Field label="Department"><select className={selectCls} value={draft.department_id || ''} onChange={e => setDraft({ ...draft, department_id: Number(e.target.value) || null })}>
             <option value="">-- Infer from employee --</option>{depts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select></Field>

@@ -20,6 +20,10 @@ export interface Employee {
   task_history?: any[]; conversations?: any[]; performance_history?: any[]; usage?: any[]
 }
 
+export interface ProjectFile { path: string; bytes: number }
+export interface TaskProject { name: string; file_count: number; files: ProjectFile[] }
+export interface ProjectSummary { name: string; path: string; task_id?: number | null; title: string; updated_at?: string | null; file_count: number; files: ProjectFile[] }
+
 export interface Task {
   id: number; title: string; description: string; instructions: string;
   department_id: number | null; assigned_employee_id: number | null;
@@ -31,7 +35,8 @@ export interface Task {
   created_at: string; updated_at: string; completed_at: string | null;
   employee_name?: string | null; employee_code?: string | null;
   department_name?: string | null; department_code?: string | null;
-  attachments?: string[]; action_payload?: any; logs?: any[]; messages?: any[]; approvals?: any[]
+  attachments?: string[]; action_payload?: any; logs?: any[]; messages?: any[]; approvals?: any[];
+  project?: TaskProject | null
 }
 
 export interface Approval {

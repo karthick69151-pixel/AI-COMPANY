@@ -536,13 +536,16 @@ async def ask_pa(payload: models.PARequest, ceo=security.CEO) -> dict:
     task = None
     if payload.create_task:
         from .tasks import suggest_assignee
+        from ..engine import deliverables
         emp = suggest_assignee(payload.message)
         dept_id = emp["department_id"] if emp else pa["department_id"]
+        title = payload.message[:200]
+        instructions = deliverables.augment_instructions(title, payload.message, None)
         with db.transaction() as conn:
             cur = conn.execute(
-                """INSERT INTO tasks (title, description, department_id, assigned_employee_id, created_by,
-                   priority, status, sensitivity) VALUES (?,?,?,?,'CEO','medium',?,'internal')""",
-                (payload.message[:200], "Created via PA Desk. " + result.text[:1500],
+                """INSERT INTO tasks (title, description, instructions, department_id, assigned_employee_id, created_by,
+                   priority, status, sensitivity) VALUES (?,?,?,?,?,'CEO','medium',?,'internal')""",
+                (title, "Created via PA Desk. " + result.text[:1500], instructions,
                  dept_id, emp["id"] if emp else None, "assigned" if emp else "pending"))
             tid = int(cur.lastrowid)
             db.task_log(tid, "Created via PA Desk" + (f"; auto-routed to {emp['name']}" if emp else ""),

@@ -78,7 +78,9 @@ Base URL: `http://127.0.0.1:8000` · Interactive docs: `/docs` · OpenAPI JSON: 
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/tasks` | List tasks. Query: `status` (comma-separated), `department_id`, `employee_id`, `limit` (≤ 500). |
-| `GET` | `/api/tasks/{task_id}` | Task detail including output/report, `logs`, `messages`, and `approvals`. |
+| `GET` | `/api/tasks/{task_id}` | Task detail including output/report, `logs`, `messages`, `approvals`, and `project` (real deliverable files when the agent emitted `<<FILE path="...">>` blocks). |
+| `GET` | `/api/tasks/projects` | List all local deliverable projects under `data/projects/` with file listings. |
+| `GET` | `/api/tasks/projects/{project_name}/file?path=...` | Read a file inside a local deliverable project (UTF-8 text plus size; traversal blocked). |
 | `POST` | `/api/tasks` | Create and queue a task (`201`). Body: `TaskCreate` (see below). |
 | `PATCH` | `/api/tasks/{task_id}` | Update task fields / status (`TaskUpdate`). |
 | `POST` | `/api/tasks/{task_id}/assign` | Assign to an employee (or auto-select by department). Body: `{"employee_id": int \| null}`. |

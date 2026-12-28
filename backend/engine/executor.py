@@ -11,6 +11,7 @@ from .. import config, db
 from ..providers.base import ChatMessage, ProviderError
 from ..providers.registry import call_for_employee, configured_providers
 from . import approvals, events
+from . import deliverables
 
 
 def _parse_dt(value: str | None) -> datetime | None:
@@ -154,14 +155,30 @@ class TaskRunner:
                                                   "cost_estimate": result.cost_estimate,
                                                   "usage_note": result.usage_note})
 
-            action_reqs = approvals.parse_action_requests(result.text, tid, employee["id"], t.get("parent_workflow_id"))
-            db.message(tid, result.text, employee["id"], None, t.get("parent_workflow_id"),
+            try:
+                files_result = deliverables.write_files_for_task(t, result.text)
+            except Exception as file_err:  # noqa: BLE001
+                files_result = {"written": [], "project": None, "source": None}
+                db.task_log(tid, f"Deliverable materialization skipped: {str(file_err)[:300]}", "warn", employee["id"])
+            clean_text = deliverables.strip_file_blocks(result.text)
+            action_reqs = approvals.parse_action_requests(clean_text, tid, employee["id"], t.get("parent_workflow_id"))
+            db.message(tid, clean_text, employee["id"], None, t.get("parent_workflow_id"),
                        direction="agent_to_ceo")
+
+            if files_result.get("written"):
+                names = ", ".join(f["path"] for f in files_result["written"][:8])
+                more = "" if len(files_result["written"]) <= 8 else f" (+{len(files_result['written']) - 8} more)"
+                src = "deterministic delivery blueprint (agent output contained no file blocks)" if files_result.get("source") == "blueprint" else "agent-produced file blocks"
+                db.task_log(tid, f"Materialized {len(files_result['written'])} deliverable file(s) into project '{files_result['project']}' via {src}: {names}{more}",
+                            "success", employee["id"], {"project": files_result.get("project"), "source": files_result.get("source"), "files": files_result.get("written", [])[:50]})
+                db.activity("deliverables_written", f"Task #{tid} produced project files: {files_result['project']}",
+                            {"task_id": tid, "project": files_result.get("project"), "file_count": len(files_result["written"])},
+                            severity="success", actor=employee["name"], entity_type="task", entity_id=tid)
 
             if action_reqs:
                 with db.transaction() as conn:
                     conn.execute("UPDATE tasks SET progress=80, status='waiting_for_approval', "
-                                 "result_text=?, updated_at=? WHERE id=?", (result.text, db.utcnow(), tid))
+                                 "result_text=?, updated_at=? WHERE id=?", (clean_text, db.utcnow(), tid))
                     db.task_log(tid, f"{len(action_reqs)} sensitive action(s) queued for mandatory CEO approval.",
                                 "warn", employee["id"], conn=conn)
                 db.execute("INSERT INTO employee_performance (employee_id, task_id, success, duration_ms, "
@@ -171,7 +188,7 @@ class TaskRunner:
                 events.publish("task_updated", {"id": tid, "status": "waiting_for_approval", "progress": 80})
                 return
 
-            self._succeed(tid, result.text, employee["id"], t.get("parent_workflow_id"))
+            self._succeed(tid, clean_text, employee["id"], t.get("parent_workflow_id"))
             db.execute("INSERT INTO employee_performance (employee_id, task_id, success, duration_ms, "
                        "tokens_used, cost_estimate, note) VALUES (?,?,?,?,?,?,?)",
                        (employee["id"], tid, 1, duration_ms, result.total_tokens, result.cost_estimate,
@@ -227,10 +244,14 @@ class TaskRunner:
                 parts.append(f"[{m['direction']}] {m['content'][:4000]}")
         parts.append(
             "OUTPUT RULES: Return the completed work product directly. "
-            "If (and only if) your work requires a sensitive external action, append a machine-readable block: "
+            "When the task asks you to build/create/write code, a website, app, document, or files, you MUST include the actual deliverable files as machine-readable blocks: "
+            "<<FILE path=\"relative/path.ext\">>\n...full file content...\n<</FILE>> "
+            "(use relative paths like index.html, src/app.tsx, README.md; include every file needed). "
+            "Also include a short plain-language summary of what you built and how to run/open it. "
+            "If (and only if) your work requires a sensitive external action, append: "
             "<<ACTION_REQUEST type=send_email>>{\"summary\":\"...\",\"to\":\"...\",\"subject\":\"...\",\"body\":\"...\"}<</ACTION_REQUEST>> "
             "Allowed types: send_email, spend_money, publish_content, delete_file, external_api, "
-            "business_commitment, modify_production. Never claim an action was executed.")
+            "business_commitment, modify_production. Never claim an action was executed or deployed; local files are deliverables, deployment/publishing requires approval.")
         return [ChatMessage("user", "\n\n".join(parts)[:config.MAX_PROMPT_CHARS])]
 
     def _sync_workflow(self, workflow_id: int | None, failed: bool = False) -> None:

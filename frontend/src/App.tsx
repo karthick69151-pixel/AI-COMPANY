@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import {
   Activity, BarChart3, Bot, Building, Building2, CirclePause, Cpu, DollarSign,
-  LayoutDashboard, ListTodo, LogOut, Menu, MessageSquareText, Radio, Search, ShieldAlert,
+  FolderKanban, LayoutDashboard, ListTodo, LogOut, Menu, MessageSquareText, Radio, Search, ShieldAlert,
   Sparkles, X, Zap,
 } from 'lucide-react'
 import { get, post } from './api'
@@ -23,6 +23,7 @@ import { Providers } from './pages/Providers'
 import { Finance } from './pages/Finance'
 import { Analytics } from './pages/Analytics'
 import { Workplace } from './pages/Workplace'
+import { Projects } from './pages/Projects'
 
 // Meaningful SSE events that should trigger a UI refresh (`queue_tick` is intentionally excluded).
 const REFRESH_EVENTS = new Set([
@@ -52,6 +53,7 @@ const NAV = [
   { id: 'analytics', label: 'Analytics & Audit', icon: BarChart3, code: '09' },
   { id: 'workplace', label: 'Company Workplace', icon: Building, code: '10' },
   { id: 'pa', label: 'PA Desk', icon: MessageSquareText, code: '11' },
+  { id: 'projects', label: 'Project Deliverables', icon: FolderKanban, code: '12' },
 ]
 
 export default function App() {
@@ -386,6 +388,7 @@ export default function App() {
                 {(tab === 'workplace' || tab === 'pa') && (
                   <Workplace initialSection={tab === 'pa' ? 'pa' : 'hq'} refreshKey={refreshKey} notify={notify} onRefresh={refresh} />
                 )}
+                {tab === 'projects' && <Projects refreshKey={refreshKey} notify={notify} />}
               </PageTransition>
             </AnimatePresence>
           </main>

@@ -10,8 +10,9 @@ DATA_DIR = ROOT / "data"
 DB_PATH = Path(os.getenv("AIC_DB_PATH", str(DATA_DIR / "company.db")))
 EXPORT_DIR = DATA_DIR / "exports"
 LOG_DIR = DATA_DIR / "logs"
+PROJECTS_DIR = DATA_DIR / "projects"
 
-for d in (DATA_DIR, EXPORT_DIR, LOG_DIR):
+for d in (DATA_DIR, EXPORT_DIR, LOG_DIR, PROJECTS_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 # CEO authentication

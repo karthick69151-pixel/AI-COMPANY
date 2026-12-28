@@ -6,8 +6,8 @@ import re
 
 from fastapi import APIRouter, HTTPException, Query
 
-from .. import db, models, security
-from ..engine import approvals, events
+from .. import config, db, models, security
+from ..engine import approvals, events, deliverables
 from ..engine.executor import runner
 from ..providers.registry import configured_providers
 
@@ -28,7 +28,7 @@ _ROUTE_RULES: list[tuple[str, list[str]]] = [
     ("HR", ["hiring", "recruit", "hr ", "people ops", "culture", "training", "onboarding employee", "payroll", "performance review"]),
     ("RES", ["research", "competitor", "market analysis", "trend", "insight", "benchmark", "survey", "user research"]),
     ("OPS", ["operations", "process", "sop", "project plan", "coordination", "workflow", "logistics", "vendor", "procurement"]),
-    ("ITD", ["backend", "api", "fastapi", "python", "database", "db", "schema", "sql", "migration", "server", "bug", "fix", "code", "refactor", "frontend", "react", "ui", "typescript", "vite", "tailwind", "css", "qa", "test", "automation", "devops", "deploy", "render", "docker", "infra", "ci", "cd", "security", "auth", "performance", "integration", "mobile"]),
+    ("ITD", ["build", "website", "web app", "webapp", "landing page", "app", "software", "mvp", "prototype", "backend", "api", "fastapi", "python", "database", "db", "schema", "sql", "migration", "server", "bug", "fix", "code", "refactor", "frontend", "react", "ui", "typescript", "vite", "tailwind", "css", "qa", "test", "automation", "devops", "deploy", "render", "docker", "infra", "ci", "cd", "security", "auth", "performance", "integration", "mobile"]),
     ("EXEC", ["strategy", "roadmap", "okr", "priority", "company plan", "executive"]),
 ]
 
@@ -159,6 +159,41 @@ def list_tasks(status: str | None = None, department_id: int | None = None,
     return [_decorate(t) for t in db.rows(f"SELECT * FROM tasks {clause} ORDER BY id DESC LIMIT ?", tuple(params))]
 
 
+def _task_project(task: dict) -> dict | None:
+    name = deliverables.project_slug(task)
+    root = (config.PROJECTS_DIR / name).resolve()
+    projects_root = config.PROJECTS_DIR.resolve()
+    if not root.exists() or not root.is_dir() or (root != projects_root and projects_root not in root.parents):
+        return None
+    files = []
+    for f in root.rglob("*"):
+        if not f.is_file() or f.name == ".aic-project.json":
+            continue
+        rel = str(f.relative_to(root)).replace("\\", "/")
+        try:
+            size = f.stat().st_size
+        except OSError:
+            size = 0
+        files.append({"path": rel, "bytes": size})
+    files = sorted(files, key=lambda x: x["path"])
+    return {"name": root.name, "file_count": len(files), "files": files[:300]}
+
+
+@router.get("/projects")
+def list_projects(ceo=security.CEO) -> list[dict]:
+    return deliverables.list_projects()
+
+
+@router.get("/projects/{project_name}/file")
+def read_project_file(project_name: str, path: str, ceo=security.CEO) -> dict:
+    try:
+        return deliverables.read_project_file(project_name, path)
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from None
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from None
+
+
 @router.get("/{task_id}")
 def get_task(task_id: int, ceo=security.CEO) -> dict:
     t = db.one("SELECT * FROM tasks WHERE id=?", (task_id,))
@@ -171,6 +206,7 @@ def get_task(task_id: int, ceo=security.CEO) -> dict:
                               "LEFT JOIN employees f ON f.id=m.from_employee_id "
                               "LEFT JOIN employees t ON t.id=m.to_employee_id WHERE m.task_id=? ORDER BY m.id", (task_id,))
     res["approvals"] = db.rows("SELECT * FROM approvals WHERE task_id=? ORDER BY id DESC", (task_id,))
+    res["project"] = _task_project(t)
     return res
 
 
@@ -200,13 +236,14 @@ def create_task(payload: models.TaskCreate, ceo=security.CEO) -> dict:
     requires = approvals.requires_approval(payload.action_type, payload.sensitivity,
                                            bool(payload.approval_required))
     status = "assigned" if emp and not payload.depends_on and requires is False else "pending"
+    instructions = deliverables.augment_instructions(payload.title, payload.instructions, payload.description)
     with db.transaction() as conn:
         cur = conn.execute(
             """INSERT INTO tasks (title, description, instructions, department_id, assigned_employee_id,
                created_by, priority, status, sensitivity, approval_required, action_type,
                action_payload_json, attachments_json, depends_on_json, deadline, max_retries)
                VALUES (?,?,?,?,?,'CEO',?,?,?,?,?,?,?,?,?,?)""",
-            (payload.title.strip(), payload.description, payload.instructions, dept_id,
+            (payload.title.strip(), payload.description, instructions, dept_id,
              emp["id"] if emp else None, payload.priority, status, payload.sensitivity,
              1 if requires else 0, payload.action_type,
              json.dumps(payload.action_payload or {}, default=str),
@@ -223,7 +260,7 @@ def create_task(payload: models.TaskCreate, ceo=security.CEO) -> dict:
                     actor=ceo["username"], entity_type="task", entity_id=tid, conn=conn)
     if payload.action_type and requires:
         details = dict(payload.action_payload or {})
-        details.setdefault("instructions", payload.instructions)
+        details.setdefault("instructions", instructions)
         details.setdefault("summary", payload.title)
         approvals.create_approval(tid, payload.action_type, payload.title,
                                         details, emp["id"] if emp else None,

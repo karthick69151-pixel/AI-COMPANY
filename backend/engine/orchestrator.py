@@ -77,10 +77,12 @@ Create an executable multi-department work plan. Respond with ONLY a JSON array 
 Rules:
 - depends_on contains 0-based indices of earlier steps whose results this step needs.
 - Use only employee_code values from the roster above; department_code must match that employee's department.
+- For software/website/app/document build requests, include at least one IT/build step whose instructions explicitly require producing REAL deliverable files using <<FILE path="relative/path.ext">>...full content...<</FILE>> blocks (complete runnable/source files, not just a report). Assign build work to ITD builders/developers when available.
+- Prefer an MNC-style delivery flow when relevant: requirements -> design/architecture -> implementation (real files) -> QA/review. Keep steps minimal but real.
 - Any step that sends email, spends money, publishes content, deletes files, calls external APIs,
   makes commitments or modifies production MUST set action_type to one of: send_email, spend_money,
   publish_content, delete_file, external_api, business_commitment, modify_production and sensitivity to sensitive/critical.
-- Do NOT claim any action was already executed. Only plan work.
+- Do NOT claim any action was already executed. Local file deliverables are allowed; deployment/publishing/external actions require approval.
 Return raw JSON only."""
 
     result = await call_for_employee(coo, coo["system_prompt"],

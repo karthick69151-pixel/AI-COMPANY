@@ -7,6 +7,8 @@ data/exports/*
 !data/exports/.gitkeep
 data/logs/*
 !data/logs/.gitkeep
+data/projects/*
+!data/projects/.gitkeep
 frontend/node_modules/
 frontend/dist/
 frontend/tsconfig.tsbuildinfo

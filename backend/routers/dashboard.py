@@ -54,7 +54,7 @@ def overview(ceo=security.CEO) -> dict:
 
     return {
         "company": {
-            "name": settings.get("company_name", "AI Company"),
+            "name": settings.get("company_name", "Atlas Global Technologies"),
             "emergency_pause": settings.get("emergency_pause") == "1",
             "demo_mode": settings.get("demo_mode") == "1",
             "configured_providers": enabled_providers,

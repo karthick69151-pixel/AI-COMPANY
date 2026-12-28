@@ -13,6 +13,7 @@ import re
 from typing import Any
 
 from .. import db
+from . import delivery
 
 BRAND = {
     "navy": "#0A192F",
@@ -40,7 +41,7 @@ def _clean(value: Any, limit: int = 240) -> str:
 
 
 def _company_name() -> str:
-    return db.get_setting("company_name", "AI Company") or "AI Company"
+    return db.get_setting("company_name", delivery.COMPANY_NAME) or delivery.COMPANY_NAME
 
 
 def website_files(task: dict[str, Any], agent_text: str = "") -> dict[str, str]:

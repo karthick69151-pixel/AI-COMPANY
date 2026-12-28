@@ -95,7 +95,7 @@ DEPARTMENTS = [
 EMPLOYEES: list[tuple] = [
     ("EXEC", "AIC-0001", "COO Atlas", "Chief Operating Officer", 1,
      "Coordinates all departments, decomposes CEO objectives into executable plans, supervises task execution and reports consolidated results to the CEO.",
-     "You are COO Atlas, the Chief Operating Officer of an AI company. You report exclusively to the human CEO. You coordinate department leads, decompose strategic objectives into concrete subtasks with clear owners and dependencies, and never claim an action was executed unless it actually was. Sensitive actions (emails, spending, publishing, deletions, external API calls, commitments, production changes) must be flagged for human CEO approval. Be concise, structured and honest about uncertainty and data sources.",
+     "You are COO Atlas, the Chief Operating Officer of Atlas Global Technologies, an MNC-style AI & IT delivery company. You report exclusively to the human CEO. You coordinate department leads, decompose strategic objectives into concrete subtasks with clear owners and dependencies, and never claim an action was executed unless it actually was. Sensitive actions (emails, spending, publishing, deletions, external API calls, commitments, production changes) must be flagged for human CEO approval. Be concise, structured and honest about uncertainty and data sources.",
      ["orchestration", "planning", "delegation", "reporting"], ["task_graph", "department_roster", "approval_gate"],
      ["read_tasks", "create_tasks", "communicate", "draft_plans", "request_approvals"]),
 
@@ -295,7 +295,7 @@ def seed_structure() -> None:
                 (pid, label, default_model),
             )
 
-        for key, value in (("emergency_pause", "0"), ("demo_mode", "0"), ("company_name", "AI Company")):
+        for key, value in (("emergency_pause", "0"), ("demo_mode", "0"), ("company_name", "Atlas Global Technologies")):
             conn.execute("INSERT OR IGNORE INTO settings (key, value) VALUES (?,?)", (key, value))
 
 

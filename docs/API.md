@@ -1,4 +1,4 @@
-# AI Company Platform — API Reference
+# Atlas Global Technologies — API Reference
 
 Base URL: `http://127.0.0.1:8000` · Interactive docs: `/docs` · OpenAPI JSON: `/openapi.json`
 
@@ -81,6 +81,9 @@ Base URL: `http://127.0.0.1:8000` · Interactive docs: `/docs` · OpenAPI JSON: 
 | `GET` | `/api/tasks/{task_id}` | Task detail including output/report, `logs`, `messages`, `approvals`, and `project` (real deliverable files when the agent emitted `<<FILE path="...">>` blocks). |
 | `GET` | `/api/tasks/projects` | List all local deliverable projects under `data/projects/` with file listings. |
 | `GET` | `/api/tasks/projects/{project_name}/file?path=...` | Read a file inside a local deliverable project (UTF-8 text plus size; traversal blocked). |
+| `GET` | `/api/delivery/model` | MNC delivery governance model: G0–G4 stage gates, accountable roles, L1–L4 escalation matrix, principles, CEO approval types. |
+| `GET` | `/api/delivery/status-report` | Grounded CEO/client status report built only from verified DB records (counts, open work, completions, disclosure). |
+| `GET` | `/api/delivery/status-report.md` | Same status report as downloadable Markdown. |
 | `POST` | `/api/tasks` | Create and queue a task (`201`). Body: `TaskCreate` (see below). |
 | `PATCH` | `/api/tasks/{task_id}` | Update task fields / status (`TaskUpdate`). |
 | `POST` | `/api/tasks/{task_id}/assign` | Assign to an employee (or auto-select by department). Body: `{"employee_id": int \| null}`. |

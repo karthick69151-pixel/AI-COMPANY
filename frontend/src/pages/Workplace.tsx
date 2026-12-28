@@ -180,7 +180,7 @@ export function Workplace({ initialSection = 'hq', refreshKey, notify, onRefresh
       {section === 'hq' && (
         <div className="space-y-4">
           <Panel className="rounded-2xl p-5 sm:p-6" spotlight>
-            <SectionTitle title="AI Company Headquarters" subtitle="Floor 12 Executive Suite · Full department wings · Security & Reception" icon={Building}
+            <SectionTitle title="Atlas Global Headquarters" subtitle="Floor 12 Executive Suite · Full department wings · Security & Reception" icon={Building}
               right={<Button size="sm" variant="primary" onClick={() => setSection('pa')}><MessageSquareText className="w-3.5 h-3.5" />Ask PA</Button>} />
             <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
               <MetricCard label="Employees" value={ov.employees?.active ?? 0} sub={`${ov.employees?.total ?? 0} total · ${ov.departments} departments`} icon={UsersRound} />

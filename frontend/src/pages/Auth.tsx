@@ -56,7 +56,7 @@ export function Auth({ onAuthenticated }: { onAuthenticated: (user: any) => void
             </motion.div>
             <div>
               <div className="text-[10px] tracking-[0.3em] text-[#d4af6a] uppercase font-mono-tech">AUTONOMOUS ENTERPRISE OS</div>
-              <h1 className="text-xl font-display font-semibold tracking-wide text-white hud-glow">AI COMPANY CONSOLE</h1>
+              <h1 className="text-xl font-display font-semibold tracking-wide text-white hud-glow">ATLAS GLOBAL TECHNOLOGIES</h1>
             </div>
           </div>
 

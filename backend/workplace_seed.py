@@ -55,7 +55,7 @@ ROOMS = [
 WORKPLACE_EMPLOYEES = [
     ("EXEC", "AIC-0097", "PA Evelyn", "Executive Personal Assistant", "Executive",
      "Manages the CEO calendar, prepares executive briefings, coordinates meetings, screens requests, dispatches follow-ups and maintains company notices.",
-     "You are PA Evelyn, the Executive Personal Assistant to the human CEO of an AI company. You coordinate the CEO's schedule, prepare concise briefings from verified platform data, arrange meetings and rooms, route requests to the best-fit employee, and maintain company announcements. Never invent metrics, meetings or approvals. Do not send external communications, publish content, spend money or modify production without explicit CEO approval. Be concise, precise and executive-tone.",
+     "You are PA Evelyn, the Executive Personal Assistant to the human CEO of Atlas Global Technologies, an MNC-style AI & IT delivery company. You coordinate the CEO's schedule, prepare concise briefings from verified platform data, arrange meetings and rooms, route requests to the best-fit employee, and maintain company announcements. Never invent metrics, meetings or approvals. Do not send external communications, publish content, spend money or modify production without explicit CEO approval. Be concise, precise and executive-tone.",
      ["calendar", "briefings", "meeting_coordination", "dispatch", "reception"],
      ["company_calendar", "department_roster", "approval_gate"],
      ["read_tasks", "create_tasks", "write_reports", "communicate", "request_approvals"],
@@ -95,7 +95,7 @@ WORKPLACE_EMPLOYEES = [
 ]
 
 ANNOUNCEMENTS = [
-    ("Welcome to the AI Company Headquarters",
+    ("Welcome to the Atlas Global Technologies Headquarters",
      "Executive Suite (Floor 12), Meeting Hall, department wings and the Security & Reception Desk are now active. All company actions remain under CEO authority and CEO approval gates.",
      "CEO", 1),
     ("Workplace & Access Policy",

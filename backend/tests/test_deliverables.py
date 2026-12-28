@@ -21,14 +21,15 @@ def test_extract_and_write_files(monkeypatch, tmp_path):
     task = {"id": 42, "title": "Build Website"}
     res = deliverables.write_files_for_task(task, text)
     assert res["project"].startswith("task-42-build-website")
-    assert [f["path"] for f in res["written"]] == ["index.html", "src/app.js"]
+    assert [f["path"] for f in res["written"] if f["path"] in ("index.html", "src/app.js")] == ["index.html", "src/app.js"]
     assert not list(tmp_path.glob("escape.txt"))
     assert not list(tmp_path.parent.glob("escape.txt"))
 
     read = deliverables.read_project_file(res["project"], "index.html")
     assert "<!doctype html>" in (read["text"] or "")
     projects = deliverables.list_projects()
-    assert any(p["name"] == res["project"] and p["file_count"] == 2 for p in projects)
+    assert any(p["name"] == res["project"] and p["file_count"] >= 2 for p in projects)
+    assert any(p["name"] == res["project"] and "DELIVERY-CHARTER.md" in {f["path"] for f in p["files"]} for p in projects)
 
 
 def test_read_rejects_traversal(monkeypatch, tmp_path):
@@ -67,7 +68,7 @@ def test_same_line_file_blocks_and_indentation(monkeypatch, tmp_path):
     assert len(deliverables.extract_files(text)) == 1
     task = {"id": 91, "title": "Build App"}
     res = deliverables.write_files_for_task(task, text)
-    assert [f["path"] for f in res["written"]] == ["src/app.ts"]
+    assert [f["path"] for f in res["written"] if f["path"] == "src/app.ts"] == ["src/app.ts"]
     read = deliverables.read_project_file(res["project"], "src/app.ts")
     assert "  return true;" in (read["text"] or "")
 

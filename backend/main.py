@@ -1,4 +1,4 @@
-"""AI Company Platform — FastAPI application entrypoint."""
+"""Atlas Global Technologies — FastAPI application entrypoint."""
 from __future__ import annotations
 
 import asyncio
@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from . import config, db, security
 from .engine import events
 from .engine.executor import runner
-from .routers import (analytics, approvals, auth, dashboard, departments, employees,
+from .routers import (analytics, approvals, auth, dashboard, delivery, departments, employees,
                       finance, providers, system, tasks, workflows, workplace)
 
 DIST = config.ROOT / "frontend" / "dist"
@@ -26,7 +26,7 @@ async def lifespan(app: FastAPI):
     security.sync_env_ceo_credentials()
     events.bind_loop(asyncio.get_running_loop())
     await runner.start()
-    db.activity("system_started", "AI Company Platform started",
+    db.activity("system_started", "Atlas Global Technologies platform started",
                 {"providers": len(providers_cfg())}, severity="info", actor="System")
     try:
         yield
@@ -40,9 +40,9 @@ def providers_cfg() -> list[str]:
 
 
 app = FastAPI(
-    title="AI Company Console API",
+    title="Atlas Global Technologies — Executive Command Console API",
     version="1.0.0",
-    description="CEO-controlled autonomous AI company management platform. "
+    description="CEO-controlled MNC-style autonomous delivery platform. "
                 "All sensitive actions require explicit backend-enforced CEO approval.",
     lifespan=lifespan,
 )
@@ -132,7 +132,7 @@ async def permission_handler(request: Request, exc: PermissionError):
 
 
 for r in (auth, dashboard, departments, employees, tasks, approvals,
-          workflows, providers, finance, analytics, system, workplace):
+          workflows, providers, finance, analytics, system, workplace, delivery):
     app.include_router(r.router)
 
 

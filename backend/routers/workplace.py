@@ -494,6 +494,9 @@ def _company_context() -> str:
     """Ground the PA in verified platform records only — no invented data."""
     o = overview({"username": "CEO"})
     lines = [
+        f"Company: {db.get_setting('company_name', 'Atlas Global Technologies')} (MNC-style IT & AI delivery).",
+        "Delivery lifecycle: G0 Discovery -> G1 Architecture -> G2 Implementation (real local files in data/projects/) "
+        "-> G3 QA & Assurance -> G4 Release & Handover (CEO approval required for publish/deploy).",
         "VERIFIED COMPANY STATE (from platform database; do not invent anything not listed here):",
         f"Active employees: {o['employees']['active']} / {o['employees']['total']}; departments: {o['departments']}.",
         f"Pending CEO approvals: {o['pending_approvals']}; open security incidents: {o['open_incidents']}.",

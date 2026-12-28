@@ -94,7 +94,7 @@ PROVIDER_BASE_URLS = {
 }
 DEFAULT_FALLBACK_MODEL = os.getenv("AIC_FALLBACK_MODEL", "")
 OPENROUTER_SITE_URL = os.getenv("OPENROUTER_SITE_URL", "")
-OPENROUTER_APP_NAME = os.getenv("OPENROUTER_APP_NAME", "AI Company Console")
+OPENROUTER_APP_NAME = os.getenv("OPENROUTER_APP_NAME", "Atlas Global Technologies Console")
 
 # Optional side-effect integrations (all still require CEO approval)
 SMTP_HOST = os.getenv("SMTP_HOST", "")

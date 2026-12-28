@@ -1,4 +1,4 @@
--- AI Company Platform — SQLite Schema (v1)
+-- Atlas Global Technologies — SQLite Schema (v1)
 -- All monetary values are stored as REAL with explicit currency. No fabricated data.
 
 PRAGMA foreign_keys = ON;

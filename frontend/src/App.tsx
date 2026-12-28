@@ -3,7 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import {
   Activity, BarChart3, Bot, Building, Building2, CirclePause, Cpu, DollarSign,
   FolderKanban, LayoutDashboard, ListTodo, LogOut, Menu, MessageSquareText, Radio, Search, ShieldAlert,
-  Sparkles, X, Zap,
+  Sparkles, Workflow, X, Zap,
 } from 'lucide-react'
 import { get, post } from './api'
 import { useEvents } from './hooks/useEvents'
@@ -24,6 +24,7 @@ import { Finance } from './pages/Finance'
 import { Analytics } from './pages/Analytics'
 import { Workplace } from './pages/Workplace'
 import { Projects } from './pages/Projects'
+import { Delivery } from './pages/Delivery'
 
 // Meaningful SSE events that should trigger a UI refresh (`queue_tick` is intentionally excluded).
 const REFRESH_EVENTS = new Set([
@@ -54,6 +55,7 @@ const NAV = [
   { id: 'workplace', label: 'Company Workplace', icon: Building, code: '10' },
   { id: 'pa', label: 'PA Desk', icon: MessageSquareText, code: '11' },
   { id: 'projects', label: 'Project Deliverables', icon: FolderKanban, code: '12' },
+  { id: 'delivery', label: 'Delivery Governance', icon: Workflow, code: '13' },
 ]
 
 export default function App() {
@@ -182,6 +184,15 @@ export default function App() {
         keywords: 'assistant briefing calendar gate',
         run: () => navigate('pa'),
       },
+      {
+        id: 'act-delivery',
+        label: 'Delivery Governance & Status Report',
+        hint: 'MNC GATES',
+        group: 'Executive Actions',
+        icon: Workflow,
+        keywords: 'sow charter sdlc qa release escalation sla status report',
+        run: () => navigate('delivery'),
+      },
     ]
     const views: PaletteCommand[] = NAV.map(n => ({
       id: `nav-${n.id}`,
@@ -233,8 +244,8 @@ export default function App() {
                   <Radio className="w-4 h-4 animate-pulse-ring" aria-hidden="true" />
                 </div>
                 <div>
-                  <div className="text-[9px] font-mono-tech tracking-[0.28em] text-[#d4af6a]">ENTERPRISE OS</div>
-                  <div className="text-sm font-display font-semibold tracking-wider text-white hud-glow">AI COMPANY</div>
+                  <div className="text-[9px] font-mono-tech tracking-[0.28em] text-[#d4af6a]">GLOBAL DELIVERY OS</div>
+                  <div className="text-sm font-display font-semibold tracking-wider text-white hud-glow">ATLAS GLOBAL</div>
                 </div>
               </div>
               <button className="lg:hidden text-slate-400 hover:text-white p-1" onClick={() => setSidebar(false)} aria-label="Close sidebar">
@@ -389,6 +400,7 @@ export default function App() {
                   <Workplace initialSection={tab === 'pa' ? 'pa' : 'hq'} refreshKey={refreshKey} notify={notify} onRefresh={refresh} />
                 )}
                 {tab === 'projects' && <Projects refreshKey={refreshKey} notify={notify} />}
+                {tab === 'delivery' && <Delivery refreshKey={refreshKey} notify={notify} />}
               </PageTransition>
             </AnimatePresence>
           </main>

@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import config, db
-from . import blueprints
+from . import blueprints, delivery
 
 FILE_BLOCK = re.compile(
     r"<<FILE\s+path=(?:\"(?P<dq>[^\"]+)\"|'(?P<sq>[^']+)')\s*>{1,2}\r?\n?(?P<content>.*?)<</FILE>>",
@@ -202,12 +202,14 @@ def write_files_for_task(task: dict[str, Any], text: str) -> dict[str, Any]:
         target.write_text(data.replace("\r\n", "\n"), encoding="utf-8", newline="\n")
         written.append({"path": rel_norm, "bytes": len(data.encode("utf-8"))})
     bootstrap = _ensure_runnable(root, written)
+    governance = delivery.ensure_delivery_pack(root, task, written)
     manifest = {
         "task_id": task.get("id"),
         "title": task.get("title"),
         "project": root.name,
         "source": source,
         "bootstrap_files": bootstrap,
+        "governance_files": governance,
         "files": written,
         "updated_at": db.utcnow(),
     }

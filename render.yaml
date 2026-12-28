@@ -1,0 +1,32 @@
+# Render deployment blueprint for AI Company Platform.
+# Secrets are intentionally NOT stored here — set them in the Render dashboard.
+services:
+  - type: web
+    name: ai-company-console
+    runtime: python
+    plan: starter # persistent disks require a paid instance; change to "free" for ephemeral storage
+    buildCommand: |
+      python -m pip install --upgrade pip
+      pip install -r requirements.txt
+      cd frontend && npm install --no-audit --no-fund && npm run build
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /api/health
+    envVars:
+      - key: AIC_COOKIE_SECURE
+        value: "true"
+      - key: AIC_ALLOWED_ORIGINS
+        sync: false
+      - key: AIC_CEO_PASSWORD
+        sync: false
+      - key: AIC_SECRET_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AIC_DB_PATH
+        value: /var/data/company.db
+      - key: AIC_MAX_WORKERS
+        value: "2"
+    disk:
+      name: aic-data
+      mountPath: /var/data
+      sizeGB: 1

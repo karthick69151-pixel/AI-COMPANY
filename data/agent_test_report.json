@@ -1,0 +1,429 @@
+{
+  "summary": {
+    "total": 42,
+    "passed": 40,
+    "failed": 2
+  },
+  "results": [
+    {
+      "employee_id": "AIC-0001",
+      "name": "COO Atlas",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.97,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0002",
+      "name": "CFO Ledger",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.87,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0003",
+      "name": "Analyst Pivot",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.88,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0004",
+      "name": "Sales Director Vega",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.59,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0005",
+      "name": "Scout Nova",
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "latency_s": 0.63,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0006",
+      "name": "Closer Orion",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.82,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0007",
+      "name": "CMO Prism",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.83,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0008",
+      "name": "Scribe Lyra",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.87,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0009",
+      "name": "Rank Vector",
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "latency_s": 0.92,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0010",
+      "name": "Pulse Echo",
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "latency_s": 1.16,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0011",
+      "name": "Support Lead Harbor",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.93,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0012",
+      "name": "Agent Solace",
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "latency_s": 1.13,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0013",
+      "name": "HR Director Sage",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 1.03,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0014",
+      "name": "Recruiter Beacon",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 1.05,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0015",
+      "name": "Keeper Muse",
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "latency_s": 0.9,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0016",
+      "name": "Research Director Atlas-II",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.86,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0017",
+      "name": "Analyst Horizon",
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "latency_s": 1.37,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0018",
+      "name": "Sentinel Cipher",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 1.02,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0019",
+      "name": "CTO Forge",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.84,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0020",
+      "name": "Builder Flux",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.66,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0021",
+      "name": "Sentinel QA",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.68,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0022",
+      "name": "Ops Nimbus",
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "latency_s": 1.02,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0023",
+      "name": "Operations Lead Axis",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.66,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0024",
+      "name": "Automator Relay",
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "latency_s": 1.22,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0025",
+      "name": "Counsel Aegis",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.65,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0026",
+      "name": "Reviewer Verity",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.66,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0027",
+      "name": "Pi Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.86,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0028",
+      "name": "DeepSeek Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.89,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0029",
+      "name": "Command Code Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.96,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0030",
+      "name": "Cline Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.81,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0031",
+      "name": "Kilo Code Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 1.17,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0032",
+      "name": "Goose Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.94,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0033",
+      "name": "Qwen Code Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 1.18,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0034",
+      "name": "Letta Code Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 2.12,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0035",
+      "name": "fx Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 2.08,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0036",
+      "name": "Oh My Pi Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.82,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0037",
+      "name": "GitHub Copilot CLI Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.99,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0038",
+      "name": "Muse Code Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.88,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0039",
+      "name": "Devin CLI Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.64,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0040",
+      "name": "ZCode Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": false,
+      "latency_s": 0.51,
+      "reply": "",
+      "error": "gemini/gemini-3.5-flash-lite: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: http"
+    },
+    {
+      "employee_id": "AIC-0041",
+      "name": "Hermes Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "latency_s": 0.54,
+      "reply": "READY",
+      "error": ""
+    },
+    {
+      "employee_id": "AIC-0042",
+      "name": "Cursor Agent",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "ok": false,
+      "latency_s": 0.32,
+      "reply": "",
+      "error": "gemini/gemini-3.5-flash-lite: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: http"
+    }
+  ]
+}

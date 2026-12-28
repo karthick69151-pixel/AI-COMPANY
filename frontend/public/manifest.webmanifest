@@ -1,0 +1,14 @@
+{
+  "name": "AI COMPANY — Executive Command Console",
+  "short_name": "AI COMPANY",
+  "description": "CEO-controlled AI company console with PA Evelyn assistant.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070709",
+  "theme_color": "#070709",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

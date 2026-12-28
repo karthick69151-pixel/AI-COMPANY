@@ -1,0 +1,15 @@
+.env
+data/.session_secret
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/exports/*
+!data/exports/.gitkeep
+data/logs/*
+!data/logs/.gitkeep
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+__pycache__/
+*.pyc
+.pytest_cache/

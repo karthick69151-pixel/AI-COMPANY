@@ -1,0 +1,353 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg-obsidian: #070709;
+  --bg-velvet: #0b0c10;
+  --bg-elevated: rgba(14, 15, 20, 0.82);
+  --bg-surface: rgba(19, 20, 26, 0.68);
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-gold: rgba(212, 175, 106, 0.24);
+  --gold-light: #edd9b0;
+  --gold-primary: #d4af6a;
+  --gold-deep: #9e7b3e;
+  --hud-cyan: #d4af6a;
+  --hud-blue: #94a3b8;
+  --hud-amber: #d4af6a;
+  --hud-emerald: #5cb891;
+  --hud-rose: #d96c75;
+  --hud-violet: #a89cd9;
+  --panel: rgba(13, 14, 18, 0.82);
+  --panel-border: rgba(255, 255, 255, 0.08);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-obsidian);
+  background-image:
+    radial-gradient(1000px 540px at 85% -15%, rgba(212, 175, 106, 0.075), transparent 62%),
+    radial-gradient(900px 520px at 5% 100%, rgba(148, 163, 184, 0.055), transparent 62%),
+    radial-gradient(650px 420px at 50% 40%, rgba(212, 175, 106, 0.02), transparent 68%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  letter-spacing: -0.006em;
+}
+
+/* Ultra-subtle architectural grid */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 80% 65% at 50% 20%, black 10%, transparent 88%);
+}
+
+/* Soft studio vignette */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(2, 2, 4, 0.65) 100%);
+}
+
+.font-display {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-mono-tech {
+  font-family: "Fira Code", ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.tabular-nums-strict {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Executive Luxury Panel — clean glass, specular top hairline, zero noisy brackets */
+.hud-panel {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.004) 100%),
+    var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(20px) saturate(120%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  box-shadow:
+    0 18px 44px -16px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.065);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hud-panel:hover {
+  border-color: rgba(212, 175, 106, 0.22);
+}
+
+/* 3D spatial depth — perspective tilt & specular glare */
+.tilt-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.glare-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    340px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 246, 224, 0.085),
+    transparent 62%
+  );
+}
+
+.tilt-3d:hover .glare-sheen {
+  opacity: 1;
+}
+
+.depth-stage {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.depth-raised {
+  transform: translateZ(18px);
+}
+
+/* Animated perspective holographic floor grid for 3D HQ scenes */
+.holo-grid-floor {
+  opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(212, 175, 106, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212, 175, 106, 0.16) 1px, transparent 1px);
+  background-size: 44px 44px;
+  transform: perspective(420px) rotateX(62deg) scale(1.9) translateY(18%);
+  transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, black 5%, transparent 72%);
+  animation: holo-drift 18s linear infinite;
+}
+
+@keyframes holo-drift {
+  from { background-position: 0 0; }
+  to { background-position: 0 44px; }
+}
+
+/* Subtle mouse-tracking champagne spotlight */
+.spotlight-surface {
+  position: relative;
+  overflow: hidden;
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-color: rgba(212, 175, 106, 0.11);
+}
+
+.spotlight-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  background: radial-gradient(
+    400px circle at var(--spot-x) var(--spot-y),
+    var(--spot-color),
+    transparent 65%
+  );
+  z-index: 0;
+}
+
+.spotlight-surface:hover .spotlight-glow {
+  opacity: 1;
+}
+
+/* Champagne Gold Traveling Specular Border */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.border-beam-ring {
+  position: relative;
+}
+
+.border-beam-ring::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 230deg,
+    rgba(212, 175, 106, 0.65) 295deg,
+    rgba(244, 232, 200, 0.45) 330deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: beam-spin 11s linear infinite;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.hud-glow {
+  text-shadow: 0 1px 24px rgba(212, 175, 106, 0.18);
+}
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #f5e6c8 0%, #d4af6a 52%, #b08b46 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Removed sci-fi scanline for a cleaner luxury finish */
+.hud-scan {
+  display: none;
+}
+
+@keyframes pulse-ring {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.04);
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 3.4s ease-in-out infinite;
+}
+
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(1.5%, -2%, 0) scale(1.05);
+    opacity: 0.62;
+  }
+}
+
+.aurora-blob {
+  animation: aurora-drift 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Subtle luxury button sheen */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 248, 228, 0.16) 50%,
+    transparent 75%
+  );
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+  transform: translateX(100%);
+}
+
+/* Minimal bespoke scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(7, 7, 9, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 106, 0.2);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 106, 0.42);
+}
+
+/* Tailored inputs & selects */
+input,
+textarea,
+select {
+  background: rgba(8, 9, 12, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: #f4f2ee;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+input:hover:not(:focus),
+textarea:hover:not(:focus),
+select:hover:not(:focus) {
+  border-color: rgba(212, 175, 106, 0.32);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: rgba(212, 175, 106, 0.72);
+  box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.12);
+}
+
+button {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .border-beam-ring::before,
+  .animate-pulse-ring,
+  .aurora-blob,
+  .holo-grid-floor {
+    animation: none !important;
+  }
+  .btn-shimmer::after {
+    display: none;
+  }
+  .tilt-3d {
+    transform: none !important;
+    will-change: auto;
+  }
+  .glare-sheen {
+    display: none;
+  }
+}

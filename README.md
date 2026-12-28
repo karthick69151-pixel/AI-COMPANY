@@ -61,7 +61,7 @@ D:\ai company
 ├── backend/
 │   ├── main.py               # FastAPI app, lifespan, SPA serving, security headers
 │   ├── config.py             # Env-only configuration (keys never reach browser)
-│   ├── db.py                 # sqlite3 schema init, transactions, 11-dept / 31-employee seed
+│   ├── db.py                 # sqlite3 schema init, transactions, 11-dept / 101-employee seed
 │   ├── workplace_seed.py     # Idempotent workplace seed & migration (PA, SEC, rooms, meetings)
 │   ├── schema.sql            # Full relational schema
 │   ├── security.py           # PBKDF2 auth, hashed sessions, RBAC, rate limit, approval gate
@@ -108,7 +108,7 @@ D:\ai company
 
 | Phase | Capability | Where |
 |---|---|---|
-| **1. Foundation** | CEO authentication, SQLite schema, 10 seeded departments, 26 employees, dark JARVIS UI shell | `db.py`, `security.py`, `App.tsx` |
+| **1. Foundation** | CEO authentication, SQLite schema, 11 seeded departments, 101 employees, dark JARVIS UI shell | `db.py`, `security.py`, `App.tsx` |
 | **2. CEO Dashboard** | KPIs, agent counts, department performance, pending approvals, completed tasks, manual/connected revenue & expenses, task progress, activity timeline, CEO announcements, emergency pause, analytics | `Dashboard.tsx`, `routers/dashboard.py` |
 | **3. Employee system** | Unique employee code + name, designation, department, job description, system prompt, model, temperature, skills/tools, current task, status, performance history, task reports/output; hire, edit, assign, transfer, pause/activate, remove, conversations & logs | `Employees.tsx`, `routers/employees.py` |
 | **4. Orchestration** | AI COO parses a CEO instruction into a dependency-aware DAG, dispatches tasks across departments, monitors progress, synthesizes a final CEO report; retries, deadlines, error handling, controlled inter-agent messages | `orchestrator.py`, `executor.py`, `Orchestration.tsx` |

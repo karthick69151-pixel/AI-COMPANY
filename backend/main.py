@@ -15,7 +15,7 @@ from . import config, db, security
 from .engine import events
 from .engine.executor import runner
 from .routers import (analytics, approvals, auth, dashboard, delivery, departments, employees,
-                      finance, providers, system, tasks, workflows, workplace)
+                      finance, providers, system, tasks, workflows, workplace, workplace2)
 
 DIST = config.ROOT / "frontend" / "dist"
 
@@ -132,7 +132,7 @@ async def permission_handler(request: Request, exc: PermissionError):
 
 
 for r in (auth, dashboard, departments, employees, tasks, approvals,
-          workflows, providers, finance, analytics, system, workplace, delivery):
+          workflows, providers, finance, analytics, system, workplace, workplace2, delivery):
     app.include_router(r.router)
 
 

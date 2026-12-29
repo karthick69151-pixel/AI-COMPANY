@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import {
-  Activity, BarChart3, Bot, Building, Building2, CirclePause, Cpu, DollarSign,
+  Activity, BarChart3, Bot, Boxes, Building, Building2, CirclePause, Cpu, DollarSign,
   FolderKanban, LayoutDashboard, ListTodo, LogOut, Menu, MessageSquareText, Radio, Search, ShieldAlert,
   Sparkles, Workflow, X, Zap,
 } from 'lucide-react'
@@ -25,6 +25,7 @@ import { Analytics } from './pages/Analytics'
 import { Workplace } from './pages/Workplace'
 import { Projects } from './pages/Projects'
 import { Delivery } from './pages/Delivery'
+import { Workplace2 } from './pages/Workplace2'
 
 // Meaningful SSE events that should trigger a UI refresh (`queue_tick` is intentionally excluded).
 const REFRESH_EVENTS = new Set([
@@ -56,6 +57,7 @@ const NAV = [
   { id: 'pa', label: 'PA Desk', icon: MessageSquareText, code: '11' },
   { id: 'projects', label: 'Project Deliverables', icon: FolderKanban, code: '12' },
   { id: 'delivery', label: 'Delivery Governance', icon: Workflow, code: '13' },
+  { id: 'workplace2', label: 'Workplace 2 · 3D', icon: Boxes, code: '14' },
 ]
 
 export default function App() {
@@ -192,6 +194,15 @@ export default function App() {
         icon: Workflow,
         keywords: 'sow charter sdlc qa release escalation sla status report',
         run: () => navigate('delivery'),
+      },
+      {
+        id: 'act-w2',
+        label: 'Start 3D Workplace (Interns & Training)',
+        hint: '3D FLOOR',
+        group: 'Executive Actions',
+        icon: Boxes,
+        keywords: 'workplace2 3d interns training senior fly-in agents',
+        run: () => navigate('workplace2'),
       },
     ]
     const views: PaletteCommand[] = NAV.map(n => ({
@@ -401,6 +412,7 @@ export default function App() {
                 )}
                 {tab === 'projects' && <Projects refreshKey={refreshKey} notify={notify} />}
                 {tab === 'delivery' && <Delivery refreshKey={refreshKey} notify={notify} />}
+                {tab === 'workplace2' && <Workplace2 refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
               </PageTransition>
             </AnimatePresence>
           </main>

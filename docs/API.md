@@ -174,6 +174,12 @@ Sensitive action types: `send_email`, `spend_money`, `publish_content`, `delete_
 | `GET` / `POST` | `/api/workplace/announcements` | Company notices (pinned first); post a notice. |
 | `DELETE` | `/api/workplace/announcements/{announcement_id}` | Remove a notice. |
 | `POST` | `/api/workplace/pa/ask` | Ask Executive PA Evelyn (`AIC-0097`) a real model-backed question grounded in verified DB records; optional `create_task`, mandatory CEO approval gate for sensitive actions. |
+| `GET` | `/api/workplace2/state` | 3D training floor state: running flag, zones, admitted agents (role, zone, open jobs, trained), available employees, seniors, jobs, training sessions. |
+| `POST` | `/api/workplace2/start` | Start or pause Workplace 2 (`{"running": true|false}`); audited and published over SSE. |
+| `POST` | `/api/workplace2/onboard` | Admit an existing employee (`employee_id`) or hire a new intern/agent (`name`, `designation`, `department_id`, `role`) onto the 3D floor with zero sensitive action permissions. |
+| `POST` | `/api/workplace2/assign` | Assign a real CEO task (`title`, `description`, `priority`) to an intern/agent already admitted to the 3D floor. |
+| `POST` | `/api/workplace2/training` | Start a senior-led training session (mentor must be a senior/lead/manager/officer; trainees must be floor members); creates a real meeting + training session record. |
+| `POST` | `/api/workplace2/training/{session_id}/complete` | Complete a training session, close its meeting, mark trainees `trained=1` and move interns to the desk bay. |
 
 ---
 

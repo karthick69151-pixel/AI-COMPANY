@@ -325,3 +325,26 @@ CREATE INDEX IF NOT EXISTS idx_meetings_scheduled ON meetings(scheduled_at);
 CREATE INDEX IF NOT EXISTS idx_bookings_room ON room_bookings(room_id, start_at);
 CREATE INDEX IF NOT EXISTS idx_access_created ON access_logs(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_incidents_status ON security_incidents(status);
+
+-- Workplace 2: fully 3D interactive training floor (grounded in real employee/task records)
+CREATE TABLE IF NOT EXISTS floor_agents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    employee_id INTEGER NOT NULL UNIQUE REFERENCES employees(id) ON DELETE CASCADE,
+    role TEXT NOT NULL DEFAULT 'intern' CHECK (role IN ('intern', 'agent', 'senior')),
+    zone TEXT NOT NULL DEFAULT 'training' CHECK (zone IN ('gate', 'training', 'intern_desk', 'workstation')),
+    desk_slot INTEGER NOT NULL DEFAULT 0,
+    trained INTEGER NOT NULL DEFAULT 0,
+    joined_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS training_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mentor_employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+    topic TEXT NOT NULL,
+    agenda TEXT NOT NULL DEFAULT '',
+    attendee_ids_json TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled', 'in_progress', 'completed')),
+    meeting_id INTEGER,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    completed_at TEXT
+);

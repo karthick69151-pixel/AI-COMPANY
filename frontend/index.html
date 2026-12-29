@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#070709" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>Atlas Global Technologies — Executive Command Console</title>
@@ -14,10 +14,46 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <style>
+      html, body { margin: 0; background: #070709; color: #f4f2ee; }
+      #boot-splash {
+        min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+        background: radial-gradient(circle at 50% 40%, #171410 0%, #070709 70%); text-align: center; padding: 24px;
+      }
+      #boot-splash .ring {
+        width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(212,175,106,.2);
+        border-top-color: #d4af6a; animation: bootspin 0.9s linear infinite; margin-bottom: 18px;
+      }
+      @keyframes bootspin { to { transform: rotate(360deg); } }
+    </style>
   </head>
   <body class="bg-[#070709] text-[#f4f2ee] antialiased selection:bg-[#d4af6a]/25 selection:text-[#f8ebd0]">
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot-splash">
+        <div class="ring"></div>
+        <div style="letter-spacing:.22em;font-size:12px;color:#d4af6a;font-weight:600">ATLAS GLOBAL TECHNOLOGIES</div>
+        <div id="boot-msg" style="margin-top:8px;font-size:12px;color:#8f8b82">Initializing executive command console…</div>
+      </div>
+    </div>
+    <script>
+      window.__bootTimer = setTimeout(function () {
+        var el = document.getElementById('boot-msg');
+        if (el) {
+          el.innerHTML = 'Still loading. If you opened this file directly, start the app and open <b>http://localhost:8000</b> (port 8000).';
+          el.style.color = '#e0b36a';
+        }
+      }, 12000);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

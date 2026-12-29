@@ -21,9 +21,16 @@ Copy-Item .env.example .env
 
 # Or force a frontend rebuild:
 .\start.ps1 -Build
+
+# One-click detached start (double-click start-server.cmd or run it in cmd):
+#   start-server.cmd
+# Runs the server outside PowerShell so it keeps running even if the terminal closes.
+# Direct Python equivalent: python scripts/serve_local.py --open
 ```
 
-Open **http://127.0.0.1:8000** on desktop or mobile (the site is responsive, installable as a PWA via `manifest.webmanifest`, and shows a floating **PA Evelyn** chat launcher on every screen after CEO login). On first launch (when `AIC_CEO_PASSWORD` is not set) the browser shows **CEO Setup** — choose a username and a strong password (≥ 12 chars, not a common password). All subsequent visits require login.
+Open **http://localhost:8000** or **http://127.0.0.1:8000** on desktop or mobile — port **8000** serves both the API and the built frontend. Port **5173** is only for the Vite dev server (`.\start-dev.ps1`); opening 5173 without `start-dev.ps1` running will not load the app. Also avoid opening `frontend/dist/index.html` directly as a `file://` path — always serve it via port 8000.
+
+The site is responsive, installable as a PWA via `manifest.webmanifest`, loads Google Fonts non-blockingly (slow or blocked font CDN never causes a white screen), and shows a floating **PA Evelyn** chat launcher on every screen after CEO login. On first launch (when `AIC_CEO_PASSWORD` is not set) the browser shows **CEO Setup** — choose a username and a strong password (≥ 12 chars, not a common password). All subsequent visits require login.
 
 Interactive OpenAPI/Swagger docs: **http://127.0.0.1:8000/docs**.
 
@@ -96,7 +103,7 @@ D:\ai company
 │   ├── exports/              # Only directory where delete_file approvals may delete
 │   └── logs/                 # Runtime log directory
 ├── .env.example
-├── start.ps1 / start-dev.ps1 / run-tests.ps1
+├── start.ps1 / start-server.cmd / scripts/serve_local.py / start-dev.ps1 / run-tests.ps1
 └── requirements.txt
 ```
 

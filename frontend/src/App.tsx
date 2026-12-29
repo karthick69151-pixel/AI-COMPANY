@@ -63,7 +63,10 @@ const NAV = [
 export default function App() {
   useLenis()
   const [user, setUser] = useState<any>(null)
-  const [tab, setTab] = useState('dashboard')
+  const [tab, setTab] = useState(() => {
+    const h = window.location.hash.replace('#', '')
+    return NAV.some(n => n.id === h) ? h : 'dashboard'
+  })
   const [deptId, setDeptId] = useState<number | undefined>(undefined)
   const [refreshKey, setRefreshKey] = useState(0)
   const [sidebar, setSidebar] = useState(false)
@@ -134,8 +137,18 @@ export default function App() {
     }).catch(() => {})
   }, [user, refreshKey])
 
+  useEffect(() => {
+    const onHash = () => {
+      const h = window.location.hash.replace('#', '')
+      if (NAV.some(n => n.id === h)) setTab(h)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
   const navigate = (id: string, idNum?: number) => {
     setTab(id); if (idNum !== undefined) setDeptId(idNum); else setDeptId(undefined); setSidebar(false)
+    try { window.history.replaceState(null, '', '#' + id) } catch { /* ignore */ }
   }
 
   const logout = async () => {

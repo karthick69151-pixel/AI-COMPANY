@@ -26,6 +26,7 @@ import { Workplace } from './pages/Workplace'
 import { Projects } from './pages/Projects'
 import { Delivery } from './pages/Delivery'
 import { Workplace2 } from './pages/Workplace2'
+import { Company3D } from './pages/Company3D'
 
 // Meaningful SSE events that should trigger a UI refresh (`queue_tick` is intentionally excluded).
 const REFRESH_EVENTS = new Set([
@@ -58,6 +59,7 @@ const NAV = [
   { id: 'projects', label: 'Project Deliverables', icon: FolderKanban, code: '12' },
   { id: 'delivery', label: 'Delivery Governance', icon: Workflow, code: '13' },
   { id: 'workplace2', label: 'Workplace 2 · 3D', icon: Boxes, code: '14' },
+  { id: 'hq3d', label: '3D Company HQ', icon: Building2, code: '15' },
 ]
 
 export default function App() {
@@ -408,26 +410,31 @@ export default function App() {
             )}
           </AnimatePresence>
 
-          <main className="flex-1 p-4 sm:p-6 max-w-[1680px] w-full mx-auto">
-            <AnimatePresence mode="wait">
-              <PageTransition viewKey={tab}>
-                {tab === 'dashboard' && <Dashboard onNavigate={navigate} notify={notify} refreshKey={refreshKey} />}
-                {tab === 'departments' && <Departments initialId={deptId} refreshKey={refreshKey} notify={notify} />}
-                {tab === 'employees' && <Employees refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
-                {tab === 'tasks' && <Tasks refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
-                {tab === 'approvals' && <Approvals refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
-                {tab === 'orchestration' && <Orchestration refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
-                {tab === 'providers' && <Providers refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
-                {tab === 'finance' && <Finance refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
-                {tab === 'analytics' && <Analytics refreshKey={refreshKey} />}
-                {(tab === 'workplace' || tab === 'pa') && (
-                  <Workplace initialSection={tab === 'pa' ? 'pa' : 'hq'} refreshKey={refreshKey} notify={notify} onRefresh={refresh} />
-                )}
-                {tab === 'projects' && <Projects refreshKey={refreshKey} notify={notify} />}
-                {tab === 'delivery' && <Delivery refreshKey={refreshKey} notify={notify} />}
-                {tab === 'workplace2' && <Workplace2 refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
-              </PageTransition>
-            </AnimatePresence>
+          <main className={tab === 'hq3d' ? 'flex-1 p-0 max-w-none w-full' : 'flex-1 p-4 sm:p-6 max-w-[1680px] w-full mx-auto'}>
+            {tab !== 'hq3d' && (
+              <AnimatePresence mode="wait">
+                <PageTransition viewKey={tab}>
+                  {tab === 'dashboard' && <Dashboard onNavigate={navigate} notify={notify} refreshKey={refreshKey} />}
+                  {tab === 'departments' && <Departments initialId={deptId} refreshKey={refreshKey} notify={notify} />}
+                  {tab === 'employees' && <Employees refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
+                  {tab === 'tasks' && <Tasks refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
+                  {tab === 'approvals' && <Approvals refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
+                  {tab === 'orchestration' && <Orchestration refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
+                  {tab === 'providers' && <Providers refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
+                  {tab === 'finance' && <Finance refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
+                  {tab === 'analytics' && <Analytics refreshKey={refreshKey} />}
+                  {(tab === 'workplace' || tab === 'pa') && (
+                    <Workplace initialSection={tab === 'pa' ? 'pa' : 'hq'} refreshKey={refreshKey} notify={notify} onRefresh={refresh} />
+                  )}
+                  {tab === 'projects' && <Projects refreshKey={refreshKey} notify={notify} />}
+                  {tab === 'delivery' && <Delivery refreshKey={refreshKey} notify={notify} />}
+                  {tab === 'workplace2' && <Workplace2 refreshKey={refreshKey} notify={notify} onRefresh={refresh} />}
+                </PageTransition>
+              </AnimatePresence>
+            )}
+            {tab === 'hq3d' && (
+              <Company3D refreshKey={refreshKey} notify={notify} onRefresh={refresh} onNavigate={navigate} />
+            )}
           </main>
         </div>
 

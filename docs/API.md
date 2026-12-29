@@ -183,6 +183,15 @@ Sensitive action types: `send_email`, `spend_money`, `publish_content`, `delete_
 
 ---
 
+## 3D Company Tower (2)
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/tower3d/overview` | Full 14-level skyscraper model (`plaza`, `floor-1`..`floor-12`, `roof`) with real rooms, people, active tasks, Floor 2 training sessions, company KPIs, pending CEO approvals, and recent activity. |
+| `POST` | `/api/tower3d/floors/{floor_key}/directive` | Dispatch a real CEO task (`201`) from inside any tower floor (validates active employee on that floor/department or auto-routes; `sensitivity="internal"`). |
+
+---
+
 ## Total
 
-12 routers = **76 operations**, exported from `backend/main.py`.
+13 routers = **78 operations**, exported from `backend/main.py`.

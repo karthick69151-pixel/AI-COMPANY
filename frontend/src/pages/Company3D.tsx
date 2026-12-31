@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react'
+import { AnimatePresence, motion, useMotionValue, useSpring, useReducedMotion } from 'motion/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -47,6 +47,7 @@ function fmtTime(ts?: string): string {
 }
 
 export function Company3D({ refreshKey, notify, onRefresh, onNavigate }: Props) {
+  const reducedMotion = useReducedMotion()
   const [data, setData] = useState<TowerOverview | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadErr, setLoadErr] = useState<string | null>(null)
@@ -97,7 +98,7 @@ export function Company3D({ refreshKey, notify, onRefresh, onNavigate }: Props) 
   // Scoped Lenis + GSAP ScrollTrigger wiring (cleanly destroyed on unmount)
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger)
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduced = reducedMotion
     let lenis: Lenis | null = null
     let tick: ((time: number) => void) | null = null
 
@@ -148,8 +149,7 @@ export function Company3D({ refreshKey, notify, onRefresh, onNavigate }: Props) 
     if (lenis) {
       lenis.scrollTo(target, { duration, easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) })
     } else {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      window.scrollTo({ top: target, behavior: reduced ? 'auto' : 'smooth' })
+      window.scrollTo({ top: target, behavior: reducedMotion ? 'auto' : 'smooth' })
     }
   }, [])
 
@@ -173,8 +173,7 @@ export function Company3D({ refreshKey, notify, onRefresh, onNavigate }: Props) 
   const startOrStopTour = useCallback(() => {
     if (tourTweenRef.current) { stopTour(); return }
     const st = stRef.current
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!st || reduced) {
+    if (!st || reducedMotion) {
       // Reduced motion: step floor-by-floor instead of continuous tween
       jumpToLevel(activeLevelRef.current >= 13 ? 0 : activeLevelRef.current + 1)
       return

@@ -24,9 +24,10 @@ def provider_status() -> list[dict[str, Any]]:
                 "openrouter": "OPENROUTER_API_KEY",
                 "gemini": "GEMINI_API_KEY",
                 "openai_compatible": "OPENAI_COMPAT_API_KEY",
+                "nvidia": "NVIDIA_API_KEY",
                 "ollama": "OLLAMA_BASE_URL",
-            "huggingface": "HF_TOKEN",
-            "claude": "ANTHROPIC_API_KEY",
+                "huggingface": "HF_TOKEN",
+                "claude": "ANTHROPIC_API_KEY",
             }.get(r["provider_id"], ""),
             "base_url": config.PROVIDER_BASE_URLS.get(r["provider_id"], ""),
             "adapter": r["provider_id"],
@@ -109,9 +110,24 @@ async def call_for_employee(employee: dict[str, Any], system_prompt: str,
     for pid, model in chain[:max_chain]:
         adapter = ADAPTERS[pid]
         try:
-            result = await asyncio.to_thread(
-                adapter.complete, model, system_prompt or employee.get("system_prompt", ""),
-                messages, float(temp), config.TASK_TIMEOUT_SECONDS)
+            # OpenRouter adapter supports department-aware key selection
+            if pid == "openrouter" and hasattr(adapter, "complete_for_employee"):
+                # Attach department_code for key selection
+                dept_code = employee.get("department_code") or employee.get("department_code_cached")
+                if not dept_code:
+                    # Lookup department code from departments table
+                    dept = db.one("SELECT code FROM departments WHERE id=?", (employee.get("department_id"),))
+                    if dept:
+                        dept_code = dept["code"]
+                        employee["department_code_cached"] = dept_code
+                result = await asyncio.to_thread(
+                    adapter.complete_for_employee, employee, model,
+                    system_prompt or employee.get("system_prompt", ""),
+                    messages, float(temp), config.TASK_TIMEOUT_SECONDS)
+            else:
+                result = await asyncio.to_thread(
+                    adapter.complete, model, system_prompt or employee.get("system_prompt", ""),
+                    messages, float(temp), config.TASK_TIMEOUT_SECONDS)
             result.meta["fallback_used"] = bool(errors)
             record_usage(employee, task_id, result)
             return result

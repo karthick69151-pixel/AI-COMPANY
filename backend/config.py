@@ -75,19 +75,25 @@ def _split_keys(value: str) -> list[str]:
     return out
 
 GEMINI_API_KEYS = _split_keys(os.getenv("GEMINI_API_KEY", ""))
+OPENROUTER_API_KEYS = _split_keys(os.getenv("OPENROUTER_API_KEY", ""))
 
 PROVIDER_KEYS = {
-    "openrouter": os.getenv("OPENROUTER_API_KEY", ""),
+    "openrouter": OPENROUTER_API_KEYS[0] if OPENROUTER_API_KEYS else os.getenv("OPENROUTER_API_KEY", ""),
     "gemini": GEMINI_API_KEYS[0] if GEMINI_API_KEYS else "",
     "openai_compatible": os.getenv("OPENAI_COMPAT_API_KEY", ""),
+    "nvidia": os.getenv("NVIDIA_API_KEY", ""),  # NVIDIA NIM / NGC API key
     "ollama": os.getenv("OLLAMA_API_KEY", ""),  # optional
     "huggingface": os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACEHUB_API_TOKEN", ""),
     "claude": os.getenv("ANTHROPIC_API_KEY", ""),
 }
+
+# OpenRouter multi-key pool for load balancing (4 keys max, assigned by department)
+# Providers adapters can read OPENROUTER_API_KEYS directly for round-robin or department-based selection
 PROVIDER_BASE_URLS = {
     "openrouter": os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"),
     "gemini": os.getenv("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta"),
     "openai_compatible": os.getenv("OPENAI_COMPAT_BASE_URL", "https://api.openai.com/v1"),
+    "nvidia": os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1"),  # NVIDIA NIM OpenAI-compatible
     "ollama": os.getenv("OLLAMA_BASE_URL", ""),  # opt-in; requires a running local daemon
     "huggingface": os.getenv("HF_BASE_URL", "https://router.huggingface.co/v1"),
     "claude": os.getenv("ANTHROPIC_BASE_URL", "https://api.anthropic.com/v1"),

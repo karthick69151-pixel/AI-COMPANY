@@ -73,7 +73,7 @@ def _usage_from_response(data: dict[str, Any], provider_id: str, model: str) -> 
 
 
 class OpenAICompatibleAdapter(ProviderAdapter):
-    """Base for OpenRouter and any OpenAI-compatible endpoint."""
+    """Base for any OpenAI-compatible endpoint (OpenRouter, NVIDIA, generic)."""
 
     def __init__(self, provider_id: str, label: str, key_env: str, base_url_env: str,
                  require_key: bool = True):
@@ -107,10 +107,6 @@ class OpenAICompatibleAdapter(ProviderAdapter):
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
-        if self.provider_id == "openrouter":
-            if config.OPENROUTER_SITE_URL:
-                headers["HTTP-Referer"] = config.OPENROUTER_SITE_URL
-            headers["X-Title"] = config.OPENROUTER_APP_NAME
         payload: dict[str, Any] = {
             "model": model,
             "messages": _chat_messages(system_prompt, messages),
@@ -121,6 +117,105 @@ class OpenAICompatibleAdapter(ProviderAdapter):
         choices = result.get("choices") or []
         if not choices:
             raise ProviderError("Provider returned no choices.")
+        text = (choices[0].get("message") or {}).get("content") or ""
+        if not isinstance(text, str):
+            text = json.dumps(text)
+        res = _usage_from_response(result, self.provider_id, model)
+        res.text = text.strip()
+        return res
+
+
+class OpenRouterAdapter(OpenAICompatibleAdapter):
+    """OpenRouter with 4-key pool for department-level load balancing."""
+    provider_id = "openrouter"
+    label = "OpenRouter"
+    _rr = 0
+
+    def __init__(self) -> None:
+        super().__init__("openrouter", "OpenRouter", "OPENROUTER_API_KEY", "OPENROUTER_BASE_URL")
+
+    def _keys(self) -> list[str]:
+        keys = getattr(config, "OPENROUTER_API_KEYS", None)
+        if keys:
+            return [k for k in keys if k]
+        single = config.PROVIDER_KEYS.get("openrouter", "")
+        return [single] if single else []
+
+    def is_configured(self) -> bool:
+        return bool(self._keys()) and bool(self.base_url)
+
+    def _pick_key(self, department_code: str | None = None) -> str:
+        """Select a key based on department for consistent load distribution."""
+        keys = self._keys()
+        if not keys:
+            return ""
+        # Map departments to specific keys for consistent assignment
+        dept_to_key = {
+            "ITD": 0,      # Key 1: Code/Dev models
+            "EXEC": 1,     # Key 2: Management
+            "HR": 1,
+            "OPS": 1,
+            "FIN": 2,      # Key 3: Business/Finance/Sales
+            "SAL": 2,
+            "MKT": 2,
+            "RES": 3,      # Key 4: Research/Legal/Support/Security
+            "LEG": 3,
+            "SUP": 3,
+            "SEC": 3,
+        }
+        if department_code and department_code in dept_to_key:
+            idx = dept_to_key[department_code]
+            if idx < len(keys):
+                return keys[idx]
+        # Fallback: round-robin
+        key = keys[OpenRouterAdapter._rr % len(keys)]
+        OpenRouterAdapter._rr = (OpenRouterAdapter._rr + 1) % max(len(keys), 1)
+        return key
+
+    def complete(self, model: str, system_prompt: str, messages: list[ChatMessage],
+                 temperature: float = 0.4, timeout: int = 120) -> ProviderResult:
+        # For backward compat with call_for_employee which doesn't pass department
+        return self._complete_with_key(model, system_prompt, messages, temperature, timeout, True, None)
+
+    def complete_for_employee(self, employee: dict[str, Any], model: str, system_prompt: str,
+                              messages: list[ChatMessage], temperature: float = 0.4,
+                              timeout: int = 120) -> ProviderResult:
+        """Complete with department-aware key selection."""
+        dept_code = employee.get("department_code")  # Will be set by caller
+        return self._complete_with_key(model, system_prompt, messages, temperature, timeout, True, dept_code)
+
+    def _complete_with_key(self, model: str, system_prompt: str, messages: list[ChatMessage],
+                           temperature: float, timeout: int, send_temperature: bool,
+                           department_code: str | None) -> ProviderResult:
+        keys = self._keys()
+        if not keys or not self.base_url:
+            raise ProviderError("OpenRouter is not configured. Set OPENROUTER_API_KEY in .env.")
+        if not model:
+            raise ProviderError("No model selected for OpenRouter.")
+
+        key = self._pick_key(department_code)
+        if not key:
+            raise ProviderError("No valid OpenRouter API key available.")
+
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {key}",
+        }
+        if config.OPENROUTER_SITE_URL:
+            headers["HTTP-Referer"] = config.OPENROUTER_SITE_URL
+        headers["X-Title"] = config.OPENROUTER_APP_NAME
+
+        payload: dict[str, Any] = {
+            "model": model,
+            "messages": _chat_messages(system_prompt, messages),
+        }
+        if send_temperature:
+            payload["temperature"] = temperature
+
+        result = _http_json(f"{self.base_url}/chat/completions", payload, headers, timeout)
+        choices = result.get("choices") or []
+        if not choices:
+            raise ProviderError("OpenRouter returned no choices.")
         text = (choices[0].get("message") or {}).get("content") or ""
         if not isinstance(text, str):
             text = json.dumps(text)
@@ -285,10 +380,12 @@ class OllamaAdapter(ProviderAdapter):
 
 
 ADAPTERS: dict[str, ProviderAdapter] = {
-    "openrouter": OpenAICompatibleAdapter("openrouter", "OpenRouter", "OPENROUTER_API_KEY", "OPENROUTER_BASE_URL"),
+    "openrouter": OpenRouterAdapter(),
     "gemini": GeminiAdapter(),
     "openai_compatible": OpenAICompatibleAdapter(
         "openai_compatible", "OpenAI-Compatible API", "OPENAI_COMPAT_API_KEY", "OPENAI_COMPAT_BASE_URL"),
+    "nvidia": OpenAICompatibleAdapter(
+        "nvidia", "NVIDIA (NIM)", "NVIDIA_API_KEY", "NVIDIA_BASE_URL"),
     "ollama": OllamaAdapter(),
     "huggingface": HuggingFaceAdapter(),
     "claude": ClaudeAdapter(),
